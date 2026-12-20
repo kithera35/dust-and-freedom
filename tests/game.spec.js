@@ -20,6 +20,8 @@ test('3D world boots and creates a WebGL renderer', async ({ page }) => {
 test('player can enter and leave the 3D saloon', async ({ page }) => {
   await page.goto('/?e2e=1');
   await expect.poll(() => page.evaluate(() => !!window.__dustAndFreedomTest)).toBe(true);
+  // The game intentionally debounces interaction for 280ms after startup.
+  await page.waitForTimeout(350);
   await page.evaluate(() => window.__dustAndFreedomTest.teleport(-14, -8));
   await page.keyboard.press('e');
 
@@ -41,6 +43,7 @@ test('player can enter and leave the 3D saloon', async ({ page }) => {
 test('player can mount the horse and fire a shot', async ({ page }) => {
   await page.goto('/?e2e=1');
   await expect.poll(() => page.evaluate(() => !!window.__dustAndFreedomTest)).toBe(true);
+  await page.waitForTimeout(350);
   await page.evaluate(() => {
     const testApi = window.__dustAndFreedomTest;
     const horse = { x: 18, z: 18.5 };
