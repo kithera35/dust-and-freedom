@@ -2,274 +2,85 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dust & Freedom — A Western Life</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dust & Freedom — 3D Western</title>
 <style>
-:root{--gold:#d8ad67;--paper:#ead8b5;--ink:#241a12;--panel:#211a15;--muted:#b9a487}
-*{box-sizing:border-box}body{margin:0;background:#15120f;color:var(--paper);font-family:Georgia,serif;overflow:hidden}
-#game-wrap{height:100dvh;display:flex;flex-direction:column;max-width:1500px;margin:auto;background:#1a1511}
-header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #6e5134;background:linear-gradient(90deg,#211812,#38271a)}
-.brand{font-size:20px;letter-spacing:3px;color:var(--gold);font-weight:bold}.brand small{display:block;font-size:9px;letter-spacing:4px;color:#a58c69;margin-top:2px}
-#hud{display:flex;gap:16px;align-items:center;font:12px Arial,sans-serif;color:#e6d2ac}.stat strong{color:var(--gold);font-size:14px}
-#stage{position:relative;flex:1;min-height:0;background:#85734d}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair}
-#hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:9px 15px;background:#1b1712df;border:1px solid #977348;color:#f0dfbd;font:13px Arial,sans-serif;white-space:nowrap;pointer-events:none}
-#toast{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:#201811ed;border:1px solid var(--gold);padding:10px 18px;color:#f3dcae;font:13px Arial,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none}
-#bottom{height:46px;background:#211812;border-top:1px solid #60462e;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font:11px Arial,sans-serif;color:#a99370}
-#bottom b{color:#e2c48e}
-#dialog{position:absolute;inset:0;background:#090705a8;display:none;align-items:center;justify-content:center;padding:18px}
-.panel{width:min(510px,100%);background:linear-gradient(145deg,#38291d,#1d1712);border:2px solid #9a7446;box-shadow:0 18px 70px #000b;padding:24px;color:#ead9b8}
-.panel h2{margin:0 0 8px;color:#e3bd7b;letter-spacing:2px;font-size:23px}.panel p{line-height:1.55;color:#d0bea0;margin:10px 0 18px}
-.actions{display:flex;flex-wrap:wrap;gap:9px}.actions button{background:#65472d;border:1px solid #bd9259;color:#f5e5c5;padding:10px 14px;font:13px Georgia;cursor:pointer}.actions button:hover{background:#87613b}.actions .secondary{background:#292019;border-color:#6c5439}
-#mobile-controls{display:none}
-@media(max-width:700px){header{height:52px;padding:0 10px}.brand{font-size:15px;letter-spacing:2px}#hud{gap:8px;font-size:10px}.stat strong{font-size:12px}#bottom{font-size:9px;padding:0 8px}.hide-mobile{display:none}#hint{font-size:11px;bottom:8px}}
+:root{--gold:#dcb777;--paper:#ead8b5;--ink:#21170f}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#15110d;color:var(--paper);font-family:Georgia,serif}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#topbar{position:fixed;z-index:3;top:0;left:0;right:0;height:66px;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,rgba(25,17,11,.9),rgba(25,17,11,.18));pointer-events:none}
+.brand{font-size:19px;font-weight:bold;letter-spacing:3px;color:var(--gold);text-shadow:0 2px 5px #000}
+.brand small{display:block;font:9px Arial,sans-serif;letter-spacing:4px;color:#d1b58c;margin-top:3px}
+#stats{display:flex;gap:14px;font:12px Arial,sans-serif;color:#f0dfc2}
+#stats strong{color:#ffdb91;font-size:15px}
+#sound{pointer-events:auto;border:1px solid #a17a48;background:#2a1d13d9;color:#f0d6a7;padding:9px 12px;font:11px Arial,sans-serif;cursor:pointer}
+#place{position:fixed;left:50%;top:80px;transform:translateX(-50%);padding:8px 15px;background:#241910b8;border:1px solid #997044;color:#f0d7a7;letter-spacing:2px;font-size:12px;text-align:center;white-space:nowrap}
+#prompt{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);padding:10px 18px;background:#1e1710e8;border:1px solid #c49a60;color:#f8e5bd;font:13px Arial,sans-serif;opacity:0;transition:opacity .12s;pointer-events:none}
+#prompt.visible{opacity:1}
+#toast{position:fixed;left:50%;top:128px;transform:translateX(-50%);padding:11px 18px;background:#21170ff0;border:1px solid #d0a05c;color:#f5dfb6;font:13px Arial,sans-serif;opacity:0;transition:opacity .18s;pointer-events:none}
+#toast.show{opacity:1}
+#bottom{position:fixed;bottom:0;left:0;right:0;height:43px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:linear-gradient(0deg,rgba(25,17,11,.9),transparent);font:11px Arial,sans-serif;color:#e1c9a0;pointer-events:none}
+#bottom b{color:#ffe0a1}
+#crosshair{position:fixed;left:50%;top:50%;width:12px;height:12px;border:1px solid #f6e7c8;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:.8}
+#crosshair:after,#crosshair:before{content:"";position:absolute;background:#f6e7c8}
+#crosshair:after{left:5px;top:-5px;width:1px;height:20px}
+#crosshair:before{top:5px;left:-5px;height:1px;width:20px}
+#dialog{position:fixed;z-index:5;inset:0;background:#080604a8;display:none;align-items:center;justify-content:center;padding:18px}
+#dialog.open{display:flex}
+.panel{width:min(530px,100%);padding:25px;background:linear-gradient(145deg,#402c1c,#1f1711);border:2px solid #a77c49;box-shadow:0 20px 80px #000b;position:relative}
+.panel h2{margin:0 28px 8px 0;color:#e7c182;letter-spacing:2px;font-size:22px}
+.panel p{color:#d9c5a3;line-height:1.55;margin:10px 0 17px}
+#close-dialog{position:absolute;right:12px;top:10px;background:none;border:0;color:#d9bd91;font-size:24px;cursor:pointer}
+#dialog-actions{display:flex;gap:9px;flex-wrap:wrap}
+#dialog-actions button{background:#704b2c;border:1px solid #c09458;color:#f5e5c5;padding:10px 14px;font:13px Georgia;cursor:pointer}
+#dialog-actions button:hover{background:#91653a}
+#dialog-actions button.secondary{background:#2a2119;border-color:#745a3c}
+.cards{display:flex;gap:12px;justify-content:center;padding:10px 0 18px;perspective:600px}
+.playing-card{width:58px;height:82px;border-radius:6px;background:linear-gradient(135deg,#eee2c7,#c8b48e);color:#342318;display:flex;align-items:center;justify-content:center;font:bold 22px Georgia;box-shadow:0 5px 12px #0008;transform:rotateY(90deg) translateY(-20px);animation:deal .55s cubic-bezier(.2,.8,.2,1) forwards;border:2px solid #a48558}
+.playing-card:nth-child(2){color:#983e30}
+@keyframes deal{to{transform:rotateY(0) translateY(0)}}
+#loading{position:fixed;inset:0;z-index:8;background:#17110c;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#e1bf82;letter-spacing:3px}
+#loading small{margin-top:12px;color:#b49b79;font:12px Arial,sans-serif;letter-spacing:1px}
+#error{display:none;position:fixed;z-index:9;inset:0;background:#1b100c;color:#f2d7b0;padding:10vw;font:16px/1.6 Arial,sans-serif}
+@media(max-width:700px){#topbar{padding:8px 10px;height:58px}.brand{font-size:14px;letter-spacing:1px}#stats{gap:7px;font-size:10px}#stats strong{font-size:12px}#sound{padding:7px;font-size:9px}#place{top:67px;font-size:10px}#bottom{font-size:9px;padding:0 8px}#prompt{bottom:57px;font-size:11px;max-width:90%;white-space:nowrap}}
 </style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}
+</script>
 </head>
 <body>
-<div id="game-wrap">
-<header><div class="brand">DUST & FREEDOM<small>A WESTERN LIFE</small></div><div id="hud"><span class="stat">♥ <strong id="health">100</strong></span><span class="stat">＄ <strong id="money">25</strong></span><span class="stat">▣ <strong id="ammo">6</strong></span><span class="stat hide-mobile">REP <strong id="rep">0</strong></span><span class="stat hide-mobile">DAY <strong id="day">1</strong></span></div></header>
-<div id="stage"><canvas id="game" width="960" height="600"></canvas><div id="toast"></div><div id="hint">WASD move · E interact · Click / Space shoot · Shift sprint</div><div id="dialog"><div class="panel"><h2 id="dialog-title"></h2><p id="dialog-text"></p><div class="actions" id="dialog-actions"></div></div></div></div>
-<div id="bottom"><span><b>DRY CREEK</b> · New Austin Territory</span><span>WASD Move <b>·</b> E Interact <b>·</b> Shift Run <b>·</b> Click Shoot</span><span id="weather">CLEAR SKIES</span></div>
+<canvas id="game"></canvas>
+<div id="loading">DUST & FREEDOM <small>Preparing the frontier...</small></div>
+<div id="error"></div>
+<div id="topbar">
+  <div class="brand">DUST & FREEDOM<small>A 3D WESTERN LIFE</small></div>
+  <div id="stats">
+    <span>♥ <strong id="health">100</strong></span>
+    <span>＄ <strong id="money">25</strong></span>
+    <span>▣ <strong id="ammo">6</strong></span>
+    <span>REP <strong id="rep">0</strong></span>
+    <span>DAY <strong id="day">1</strong></span>
+    <button id="sound">♫ PIANO OFF</button>
+  </div>
 </div>
-<script>
-(()=>{
-'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const W=960,H=600,world={w:2200,h:1600};
-const $=id=>document.getElementById(id);
-const keys={};let mouse={x:480,y:300};let last=0,toastTimer=0,dialogOpen=false;const effects=[];
-const state={x:1050,y:820,faceX:1,faceY:0,hp:100,money:25,ammo:6,rep:0,day:1,horse:false,horseX:1140,horseY:850,whiskey:0,hasBounty:false,bountyDone:false,banditAlive:false,banditX:1690,banditY:500,deer:[],pokerWins:0,location:'town',outsideX:1050,outsideY:820,transition:0};
-const buildings=[
-{x:840,y:620,w:190,h:125,name:'SALOON',color:'#75452e',roof:'#4b2c20',door:{x:935,y:746}},
-{x:1070,y:570,w:160,h:115,name:'SHERIFF',color:'#8c6741',roof:'#59432e',door:{x:1150,y:686}},
-{x:1280,y:650,w:170,h:115,name:'GENERAL STORE',color:'#9a7448',roof:'#67472d',door:{x:1360,y:766}},
-{x:780,y:880,w:160,h:110,name:'HOTEL',color:'#82563b',roof:'#513426',door:{x:860,y:988}},
-{x:1190,y:930,w:190,h:110,name:'STABLE',color:'#79553a',roof:'#503a2b',door:{x:1285,y:1038}}
-];
-const npcs=[
-{x:1150,y:730,name:'SHERIFF HAYES',kind:'sheriff',color:'#d6c19b'},
-{x:1360,y:810,name:'MR. WELLS',kind:'shop',color:'#c5a16f'},
-{x:875,y:1020,name:'ELI',kind:'hotel',color:'#b6a18a'},
-{x:1280,y:1070,name:'TOM',kind:'stable',color:'#bd8758'}
-];
-const rand=(a,b)=>a+Math.random()*(b-a);
-for(let i=0;i<24;i++)state.deer.push({x:rand(250,1950),y:rand(150,1450),alive:true,dir:rand(0,6.28),timer:rand(1,4)});
-const obstacles=[...buildings.map(b=>({x:b.x,y:b.y,w:b.w,h:b.h+18})),{x:450,y:720,w:70,h:70},{x:1590,y:970,w:90,h:90}];
-function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;toastTimer=2.4}
-function ui(){$('health').textContent=state.hp;$('money').textContent=state.money;$('ammo').textContent=state.ammo;$('rep').textContent=state.rep;$('day').textContent=state.day}
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-function text(s,x,y,size=12,color='#f0dfbd',align='center'){ctx.fillStyle=color;ctx.font='bold '+size+'px Georgia';ctx.textAlign=align;ctx.fillText(s,x,y)}
-function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-function collides(x,y){if(state.location==='saloon')return x<35||x>W-35||y<145||y>H-22||(x>250&&x<710&&y>275&&y<305);return obstacles.some(o=>x>o.x-13&&x<o.x+o.w+13&&y>o.y-13&&y<o.y+o.h+13)}
-function openDialog(title,body,buttons){dialogOpen=true;$('dialog-title').textContent=title;$('dialog-text').textContent=body;const box=$('dialog-actions');box.innerHTML='';buttons.forEach(b=>{const el=document.createElement('button');el.textContent=b.label;el.className=b.secondary?'secondary':'';el.onclick=()=>{if(b.action)b.action();if(b.close!==false)closeDialog()};box.appendChild(el)});$('dialog').style.display='flex'}
-function closeDialog(){dialogOpen=false;$('dialog').style.display='none'}
-function interactionTarget(){
- if(state.location==='saloon'){
-  if(dist(state,{x:480,y:215})<122)return {kind:'bartender',name:'MABEL',x:480,y:215};
-  if(dist(state,{x:480,y:555})<100)return {kind:'exitSaloon',name:'SALoon EXIT',x:480,y:555};
-  return null;
- }
- if(dist(state,{x:935,y:774})<105)return {kind:'saloonDoor',name:'THE DUSTY SPUR',x:935,y:774};
- let best=null,bd=90;
- for(const n of npcs){let d=dist(state,n);if(d<bd){best=n;bd=d}}
- if(!state.horse){let d=dist(state,{x:state.horseX,y:state.horseY});if(d<bd){best={kind:'horse',name:'YOUR HORSE',x:state.horseX,y:state.horseY};bd=d}}
- return best;
-}
-function enterSaloon(){
- state.outsideX=state.x;state.outsideY=state.y;
- if(state.horse){state.horseX=state.x-18;state.horseY=state.y+9;state.horse=false}
- state.location='saloon';state.x=480;state.y=445;camera.x=0;camera.y=0;state.transition=.42;
- $('weather').textContent='THE DUSTY SPUR · INSIDE';
- $('hint').textContent='WASD MOVE · E TALK TO MABEL / EXIT · ESC CLOSE';
- toast('You step through the swinging doors.');
-}
-function leaveSaloon(){
- state.location='town';state.x=state.outsideX;state.y=state.outsideY;state.transition=.42;
- $('weather').textContent='CLEAR SKIES';
- $('hint').textContent='WASD move · E interact · Click / Space shoot · Shift sprint';
- toast('You step back into the street.');
-}
-function interact(){
- const n=interactionTarget();
- if(!n){toast('Nothing nearby. Explore Dry Creek.');return}
- if(n.kind==='saloonDoor'){enterSaloon();return}
- if(n.kind==='exitSaloon'){leaveSaloon();return}
- if(n.kind==='bartender')openDialog('THE DUSTY SPUR','Mabel wipes down the counter. The piano is out of tune, but the whiskey is honest.',[
- {label:'Buy whiskey — $5',action:()=>{if(state.money>=5){state.money-=5;state.whiskey++;state.hp=Math.min(100,state.hp+15);ui();toast('A stiff drink. Health restored.')}else toast('Not enough cash.')}},
- {label:'Play poker — $10',action:()=>{if(state.money<10){toast('You need $10 to sit in.');return}state.money-=10;let win=Math.random()>.48;if(win){state.money+=24;state.pokerWins++;toast('You won the hand. +$14!')}else toast('Bad luck. You lost the pot.');ui()}},
- {label:'Leave',secondary:true}]);
- if(n.kind==='sheriff')openDialog('SHERIFF HAYES',state.bountyDone?'The county owes you a debt of gratitude, stranger.':state.hasBounty?'That outlaw is still out there. Bring me proof.':'An outlaw called Silas Reed has been seen east of town. Bring him down and I will pay $50.',[
- {label:state.hasBounty?'Check bounty':'Accept bounty',action:()=>{if(state.bountyDone){toast('You already handled the bounty.');return}if(!state.hasBounty){state.hasBounty=true;state.banditAlive=true;toast('Bounty accepted: find Silas Reed east of town.')}else toast('Silas is somewhere east of Dry Creek.')}},{label:'Leave',secondary:true}]);
- if(n.kind==='shop')openDialog('WELLS GENERAL STORE','Supplies for the road. No credit, no questions.',[
- {label:'Buy 6 bullets — $8',action:()=>{if(state.money>=8){state.money-=8;state.ammo+=6;ui();toast('Ammo restocked.')}else toast('Not enough cash.')}},
- {label:'Buy a meal — $7',action:()=>{if(state.money>=7){state.money-=7;state.hp=Math.min(100,state.hp+35);ui();toast('A hot meal. Health restored.')}else toast('Not enough cash.')}},
- {label:'Leave',secondary:true}]);
- if(n.kind==='hotel')openDialog('THE WAYFARER HOTEL','A clean bed and a locked door. That is luxury out here.',[
- {label:'Rest until morning — $10',action:()=>{if(state.money>=10){state.money-=10;state.hp=100;state.day++;ui();toast('A new day begins. You feel rested.')}else toast('Not enough cash.')}},
- {label:'Leave',secondary:true}]);
- if(n.kind==='stable')openDialog('LIVERY & STABLE','Tom eyes your boots, then the horse. “She knows the territory better than I do.”',[
- {label:state.horse?'Dismount horse':'Saddle up',action:()=>{state.horse=!state.horse;if(state.horse){state.horseX=state.x;state.horseY=state.y;toast('Mounted. You are faster on horseback.')}else toast('You dismounted.')}},{label:'Leave',secondary:true}]);
- if(n.kind==='horse') {state.horse=true;toast('You mounted your horse.');}
-}
-function shoot(){
- if(dialogOpen||state.location==='saloon')return;
- if(state.ammo<=0){toast('Out of ammunition. Visit the general store.');return}
- state.ammo--;ui();
- const aim={x:mouse.x+camera.x,y:mouse.y+camera.y};
- effects.push({type:'shot',x1:state.x,y1:state.y-25,x2:aim.x,y2:aim.y,t:0,duration:.18});
- if(state.banditAlive&&Math.hypot(aim.x-state.banditX,aim.y-state.banditY)<48){
-  state.banditAlive=false;state.bountyDone=true;state.money+=50;state.rep+=10;
-  effects.push({type:'impact',x:state.banditX,y:state.banditY,t:0,duration:.55});
-  ui();toast('Silas Reed is down. Sheriff reward: $50!');return
- }
- let deer=state.deer.find(d=>d.alive&&Math.hypot(aim.x-d.x,aim.y-d.y)<32);
- if(deer){
-  deer.alive=false;deer.death=0;state.money+=4;
-  effects.push({type:'impact',x:deer.x,y:deer.y,t:0,duration:.7});
-  effects.push({type:'reward',x:deer.x,y:deer.y-24,t:0,duration:1.35,label:'+$4 PELT'});
-  ui();toast('Clean hunt. The deer falls. Pelt sold for $4.');return
- }
- toast('Your shot echoes across the plains.');
-}
-let camera={x:0,y:0};
-function drawGround(){
- rect(0,0,world.w,world.h,'#9b895e');
- // subtle ground grain
- for(let y=20;y<world.h;y+=42)for(let x=(y%2)*18;x<world.w;x+=58){ctx.fillStyle='#84784f';ctx.globalAlpha=.17;ctx.fillRect(x,y,2,2);ctx.globalAlpha=1}
- // main dusty road
- ctx.fillStyle='#b49a6a';ctx.fillRect(0,760,world.w,180);ctx.fillStyle='#c1a678';ctx.fillRect(0,795,world.w,110);
- // trail east and north
- ctx.beginPath();ctx.moveTo(1100,800);ctx.lineTo(1550,480);ctx.lineTo(2200,390);ctx.lineWidth=92;ctx.strokeStyle='#b59b6b';ctx.stroke();
- ctx.beginPath();ctx.moveTo(1100,800);ctx.lineTo(1550,480);ctx.lineTo(2200,390);ctx.lineWidth=4;ctx.setLineDash([22,24]);ctx.strokeStyle='#8e7c53';ctx.stroke();ctx.setLineDash([]);
- // scrub, cactus, rocks
- for(let i=0;i<130;i++){let x=(i*173+47)%world.w,y=(i*257+113)%world.h;if(x>700&&x<1500&&y>520&&y<1150)continue;ctx.fillStyle=i%3?'#68734a':'#746b46';ctx.beginPath();ctx.arc(x,y,3+(i%4),0,Math.PI*2);ctx.fill()}
- for(let i=0;i<36;i++){let x=(i*311+130)%world.w,y=(i*197+90)%world.h;if(x>700&&x<1500&&y>500&&y<1150)continue;drawCactus(x,y)}
-}
-function drawCactus(x,y){rect(x-3,y-13,6,25,'#45613e');rect(x-9,y-5,5,12,'#45613e');rect(x-9,y-5,7,4,'#45613e');rect(x+4,y-9,5,12,'#45613e');rect(x+1,y-9,7,4,'#45613e')}
-function drawBuildings(){
- buildings.forEach(b=>{rect(b.x+8,b.y+12,b.w,b.h,'#55432d');rect(b.x,b.y,b.w,b.h,b.color);rect(b.x-8,b.y-9,b.w+16,22,b.roof);rect(b.x+12,b.y+24,34,35,'#34261c');rect(b.x+b.w-48,b.y+24,34,35,'#34261c');rect(b.x+b.w/2-16,b.y+b.h-48,32,48,'#39271c');rect(b.x+b.w/2-4,b.y+b.h-42,3,3,'#d4b477');text(b.name,b.x+b.w/2,b.y-19,14,'#f0d6a5')});
- // hitching rail and water trough
- rect(1110,865,180,7,'#59442e');for(let x=1120;x<1290;x+=35)rect(x,855,5,28,'#5a422b');rect(1030,1060,75,22,'#6b5940');
-}
-function drawPerson(x,y,color,label,isPlayer=false){
- ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,y+8,12,5,0,0,Math.PI*2);ctx.fill();
- rect(x-6,y-13,12,17,color);rect(x-5,y-22,10,9,'#d5ad82');rect(x-8,y-25,16,4,'#38261b');rect(x-5,y-30,10,5,'#38261b');
- if(isPlayer){rect(x-10,y-31,20,5,'#4a2b1b');rect(x-6,y-37,12,7,'#4a2b1b')}
-}
-function drawHorse(x,y){ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,y+12,22,7,0,0,7);ctx.fill();rect(x-17,y-9,34,17,'#75462b');rect(x+7,y-19,11,18,'#75462b');rect(x+10,y-24,13,9,'#75462b');rect(x-13,y+5,5,15,'#3d2a20');rect(x+9,y+5,5,15,'#3d2a20');rect(x-19,y-12,9,6,'#4d2c1e')}
-function drawDeer(d){
- if(!d.alive&&d.death===undefined)return;
- ctx.save();ctx.translate(d.x,d.y);
- const fall=d.alive?0:Math.min(1,d.death/.32);
- ctx.rotate(fall*1.28);
- ctx.globalAlpha=d.alive?1:Math.max(.22,1-d.death/8);
- ctx.fillStyle='#725039';ctx.beginPath();ctx.ellipse(0,0,13,6,0,0,Math.PI*2);ctx.fill();
- ctx.fillRect(7,-7,4,9);ctx.fillStyle='#5b3b29';ctx.fillRect(-7,3,3,8);ctx.fillRect(6,3,3,8);
- ctx.strokeStyle='#725039';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(9,-7);ctx.lineTo(5,-15);ctx.lineTo(3,-18);ctx.moveTo(9,-7);ctx.lineTo(14,-14);ctx.stroke();
- ctx.restore();
-}
-function drawEffects(){
- for(const e of effects){
-  const p=Math.max(0,1-e.t/e.duration);
-  if(e.type==='shot'){
-   ctx.save();ctx.globalAlpha=p;ctx.strokeStyle='#ffe5a8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(e.x1,e.y1);ctx.lineTo(e.x2,e.y2);ctx.stroke();
-   ctx.fillStyle='#ffd078';ctx.beginPath();ctx.arc(e.x1,e.y1,5+p*5,0,Math.PI*2);ctx.fill();ctx.restore();
-  }else if(e.type==='impact'){
-   ctx.save();ctx.globalAlpha=p;ctx.strokeStyle='#e7c58b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,8+(1-p)*27,0,Math.PI*2);ctx.stroke();
-   ctx.fillStyle='#c6a16c';for(let i=0;i<7;i++){const a=i*Math.PI*2/7;ctx.beginPath();ctx.arc(e.x+Math.cos(a)*(8+(1-p)*17),e.y+Math.sin(a)*(5+(1-p)*12),2,0,Math.PI*2);ctx.fill()}ctx.restore();
-  }else if(e.type==='reward'){
-   ctx.save();ctx.globalAlpha=p; text(e.label,e.x,e.y-(1-p)*28,13,'#ffe0a0');ctx.restore();
-  }
- }
-}
-function drawSaloon(){
- rect(0,0,W,H,'#38271c');
- // timber walls and floorboards
- rect(0,0,W,150,'#503522');rect(0,142,W,458,'#795234');
- for(let y=155;y<H;y+=32){rect(0,y,W,2,'#4b3020');for(let x=(y%2)*65;x<W;x+=130)rect(x,y+2,2,28,'#573a25')}
- rect(18,18,W-36,H-36,'#0000');ctx.strokeStyle='#b1844e';ctx.lineWidth=9;ctx.strokeRect(14,14,W-28,H-28);
- // back wall, windows and shelves
- rect(55,42,155,83,'#251a14');rect(750,42,155,83,'#251a14');
- rect(62,49,141,69,'#8b6741');rect(757,49,141,69,'#8b6741');
- rect(126,49,8,69,'#3b281c');rect(62,81,141,6,'#3b281c');rect(825,49,8,69,'#3b281c');rect(757,81,141,6,'#3b281c');
- rect(275,62,410,10,'#281b14');rect(275,108,410,10,'#281b14');
- const bottleColors=['#9d4930','#c49b42','#47724e','#557b87','#9b6a3d','#b8a05c'];
- for(let i=0;i<12;i++){const x=290+i*32;rect(x,80,13,25,bottleColors[i%6]);rect(x+3,74,7,7,'#c6a16e')}
- // bar and stools
- rect(245,242,470,72,'#302016');rect(255,245,450,12,'#bd8c51');rect(263,257,434,49,'#704326');
- for(let x=300;x<=660;x+=90){rect(x,324,7,34,'#38251a');ctx.fillStyle='#5b3a25';ctx.beginPath();ctx.ellipse(x+4,360,19,7,0,0,Math.PI*2);ctx.fill()}
- // barman behind the counter
- drawPerson(480,224,'#d9a06b','MABEL');
- // tables and chairs
- [[155,390],[805,390],[340,470],[680,470]].forEach(([x,y])=>{ctx.fillStyle='#422a1b';ctx.beginPath();ctx.ellipse(x,y,66,24,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b27e48';ctx.lineWidth=4;ctx.stroke();rect(x-4,y+17,8,33,'#3d281b');rect(x-77,y-7,12,28,'#4c3020');rect(x+65,y-7,12,28,'#4c3020')});
- // poker cards and chips
- rect(130,385,24,15,'#e5d4b5');rect(162,391,20,13,'#d9c39b');
- for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#d5bd83':'#f0e2c4';ctx.beginPath();ctx.arc(785+i*9,390,5,0,Math.PI*2);ctx.fill()}
- // piano
- rect(48,235,112,78,'#211713');rect(58,245,92,20,'#6d482b');for(let i=0;i<8;i++)rect(61+i*11,267,9,18,'#e6d8b9');rect(42,313,8,34,'#2b1b14');rect(157,313,8,34,'#2b1b14');
- text('THE DUSTY SPUR',480,35,18,'#f0d09a');
- // swinging entrance doors and lantern
- rect(424,535,112,65,'#4b2e1c');rect(430,541,48,53,'#a77843');rect(482,541,48,53,'#a77843');rect(477,541,6,53,'#352116');
- ctx.fillStyle='#e8bd6d';ctx.beginPath();ctx.arc(480,155,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e8bd6d';ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(480,155,48,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
- // interior wayfinding
- text('E  TALK',480,190,10,'#f2d5a2');text('E  EXIT',480,525,10,'#f2d5a2');
-}
-function draw(){
- ctx.setTransform(1,0,0,1,0,0);rect(0,0,W,H,'#9b895e');
- if(state.location==='saloon'){
-  drawSaloon();drawPerson(state.x,state.y,'#466078','YOU',true);
-  const near=interactionTarget();
-  if(near){ctx.strokeStyle='#f2d28c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(near.x,near.y-39,10,0,Math.PI*2);ctx.stroke();text(near.kind==='exitSaloon'?'E':'E',near.x,near.y-35,11,'#fff0c9')}
-  if(state.transition>0){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,state.transition/.42)+')';ctx.fillRect(0,0,W,H)}
-  return;
- }
- ctx.save();ctx.translate(-camera.x,-camera.y);
- drawGround();drawBuildings();
- state.deer.forEach(drawDeer);
- npcs.forEach(n=>drawPerson(n.x,n.y,n.color,n.name));
- if(!state.horse)drawHorse(state.horseX,state.horseY);
- if(state.banditAlive){drawPerson(state.banditX,state.banditY,'#34201a','SILAS');text('BOUNTY',state.banditX,state.banditY-43,11,'#e4b76c')}
- if(state.horse){drawHorse(state.x-18,state.y+9);drawPerson(state.x,state.y,'#bd8758','YOU',true)}else drawPerson(state.x,state.y,'#466078','YOU',true);
- // town sign
- rect(975,490,4,65,'#60442b');rect(925,480,105,30,'#65432b');text('DRY CREEK',978,500,12,'#f1d6a4');
- const near=interactionTarget();
- if(near){const p=near;ctx.strokeStyle='#f2d28c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y-39,10,0,Math.PI*2);ctx.stroke();text('E',p.x,p.y-35,11,'#fff0c9')}
- drawEffects();
- ctx.restore();
- // crosshair
- ctx.strokeStyle='#f5e3c1';ctx.lineWidth=1;ctx.beginPath();ctx.arc(mouse.x,mouse.y,6,0,Math.PI*2);ctx.moveTo(mouse.x-10,mouse.y);ctx.lineTo(mouse.x-4,mouse.y);ctx.moveTo(mouse.x+4,mouse.y);ctx.lineTo(mouse.x+10,mouse.y);ctx.moveTo(mouse.x,mouse.y-10);ctx.lineTo(mouse.x,mouse.y-4);ctx.moveTo(mouse.x,mouse.y+4);ctx.lineTo(mouse.x,mouse.y+10);ctx.stroke();
- if(state.transition>0){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,state.transition/.42)+')';ctx.fillRect(0,0,W,H)}
-}
-function update(dt){
- let dx=0,dy=0;if(keys.w||keys.ArrowUp)dy--;if(keys.s||keys.ArrowDown)dy++;if(keys.a||keys.ArrowLeft)dx--;if(keys.d||keys.ArrowRight)dx++;
- if(dx||dy){
-  let l=Math.hypot(dx,dy);dx/=l;dy/=l;state.faceX=dx;state.faceY=dy;
-  let speed=(state.horse?245:155)*(keys.Shift?1.45:1);
-  let nx=state.x+dx*speed*dt,ny=state.y+dy*speed*dt;
-  if(!collides(nx,state.y))state.x=nx;if(!collides(state.x,ny))state.y=ny;
-  if(state.location==='saloon'){state.x=Math.max(40,Math.min(W-40,state.x));state.y=Math.max(155,Math.min(H-35,state.y))}
-  else{state.x=Math.max(20,Math.min(world.w-20,state.x));state.y=Math.max(20,Math.min(world.h-20,state.y))}
-  if(state.horse){state.horseX=state.x-18;state.horseY=state.y+9}
- }
- if(state.location==='town'){
-  state.deer.forEach(d=>{
-   if(!d.alive){if(d.death!==undefined){d.death+=dt;if(d.death>8)d.death=undefined}return}
-   d.timer-=dt;if(d.timer<=0){d.dir=rand(0,6.28);d.timer=rand(1,4)}
-   d.x+=Math.cos(d.dir)*13*dt;d.y+=Math.sin(d.dir)*13*dt;
-  });
-  camera.x=Math.max(0,Math.min(world.w-W,state.x-W/2));camera.y=Math.max(0,Math.min(world.h-H,state.y-H/2));
- }else{camera.x=0;camera.y=0}
- for(const e of effects)e.t+=dt;
- for(let i=effects.length-1;i>=0;i--)if(effects[i].t>=effects[i].duration)effects.splice(i,1);
- if(state.transition>0)state.transition=Math.max(0,state.transition-dt);
- if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}
-}
-function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;if(!dialogOpen)update(dt);draw();requestAnimationFrame(loop)}
-window.addEventListener('keydown',e=>{keys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e'&&!dialogOpen)interact();if(e.key===' '&&!dialogOpen)shoot();if(e.key==='Escape'&&dialogOpen)closeDialog()});
-window.addEventListener('keyup',e=>keys[e.key]=false);
-canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height});
-canvas.addEventListener('click',shoot);
-window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
-ui();requestAnimationFrame(loop);
-})();
+<div id="place">DRY CREEK · NEW AUSTIN</div>
+<div id="crosshair"></div>
+<div id="prompt"></div>
+<div id="toast"></div>
+<div id="bottom"><span><b>WASD</b> MOVE · <b>MOUSE</b> LOOK</span><span><b>E</b> INTERACT · <b>CLICK</b> SHOOT · <b>SHIFT</b> SPRINT · <b>ESC</b> RELEASE MOUSE</span></div>
+<div id="dialog">
+  <div class="panel">
+    <button id="close-dialog" aria-label="Close">×</button>
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-text"></p>
+    <div id="dialog-extra"></div>
+    <div id="dialog-actions"></div>
+  </div>
+</div>
+<script type="module">
+import './src/game.js';
+document.getElementById('loading').style.display = 'none';
 </script>
-</body></html>
+</body>
+</html>
