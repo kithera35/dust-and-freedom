@@ -793,6 +793,28 @@ document.addEventListener('mousemove', (e) => {
 $('sound').addEventListener('click', () => toggleMusic());
 $('close-dialog').addEventListener('click', hideDialog);
 window.addEventListener('blur', () => { Object.keys(keys).forEach(k => keys[k] = false); });
+if (new URLSearchParams(window.location.search).has('e2e')) {
+  window.__dustAndFreedomTest = {
+    snapshot: () => ({
+      location: state.location,
+      mounted: state.mounted,
+      money: state.money,
+      ammo: state.ammo,
+      deerAlive: deerList.filter(d => d.alive).length,
+      player: { x: state.player.x, z: state.player.z },
+      townVisible: townRoot.visible,
+      saloonVisible: saloonRoot.visible,
+      playerInSaloon: player.parent === saloonRoot,
+      webgl: renderer.getContext().getParameter(renderer.getContext().VERSION)
+    }),
+    teleport: (x, z) => {
+      state.player.set(x, 0, z);
+      updateCamera(1 / 60);
+    },
+    interact,
+    shoot
+  };
+}
 updateHud();
 updateCamera(1);
 requestAnimationFrame(frame);
