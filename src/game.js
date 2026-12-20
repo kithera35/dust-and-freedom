@@ -698,7 +698,11 @@ function updateCamera(dt) {
     state.player.z + Math.cos(state.yaw) * followDistance
   );
   camera.position.lerp(desired, 1 - Math.exp(-7 * dt));
-  cameraTarget.set(state.player.x, state.player.y + 1.35, state.player.z);
+  cameraTarget.set(
+    state.player.x - Math.sin(state.yaw) * 9,
+    state.player.y + 1.35,
+    state.player.z - Math.cos(state.yaw) * 9
+  );
   camera.lookAt(cameraTarget);
 }
 function animatePeople(t) {
