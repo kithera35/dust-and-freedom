@@ -110,7 +110,7 @@ function drawCactus(x,y){rect(x-3,y-13,6,25,'#45613e');rect(x-9,y-5,5,12,'#45613
 function drawBuildings(){
  buildings.forEach(b=>{rect(b.x+8,b.y+12,b.w,b.h,'#55432d');rect(b.x,b.y,b.w,b.h,b.color);rect(b.x-8,b.y-9,b.w+16,22,b.roof);rect(b.x+12,b.y+24,34,35,'#34261c');rect(b.x+b.w-48,b.y+24,34,35,'#34261c');rect(b.x+b.w/2-16,b.y+b.h-48,32,48,'#39271c');rect(b.x+b.w/2-4,b.y+b.h-42,3,3,'#d4b477');text(b.name,b.x+b.w/2,b.y-19,14,'#f0d6a5')});
  // hitching rail and water trough
- rect(1110,865,180,7,'#59442e');for(let x=1120;x<1290;x+=35)rect(x,855,5,28,'#5a422b);rect(1030,1060,75,22,'#6b5940');
+ rect(1110,865,180,7,'#59442e');for(let x=1120;x<1290;x+=35)rect(x,855,5,28,'#5a422b');rect(1030,1060,75,22,'#6b5940');
 }
 function drawPerson(x,y,color,label,isPlayer=false){
  ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,y+8,12,5,0,0,Math.PI*2);ctx.fill();
