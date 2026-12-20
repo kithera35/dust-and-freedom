@@ -342,7 +342,6 @@ for (const x of [-7, 7]) {
 }
 for (const x of [-4.8, 0, 4.8]) {
   const table = cylinder(saloonRoot, x, 1.05, 1.6, 1.15, 1.2, 0.18, mats.wood, 10);
-  table.rotation.x = Math.PI / 2;
   cylinder(saloonRoot, x, 0.5, 1.6, 0.16, 0.2, 1.0, mats.darkWood, 7);
   for (const dx of [-1.3, 1.3]) {
     box(saloonRoot, x + dx, 0.65, 1.6, 0.45, 0.85, 0.45, mats.darkWood);
@@ -455,7 +454,8 @@ function enterSaloon() {
   townRoot.visible = false;
   saloonRoot.visible = true;
   state.player.set(0, 0, 6.4);
-  state.yaw = Math.PI;
+  state.yaw = 0;
+  townRoot.remove(player); saloonRoot.add(player);
   $('place').textContent = 'THE DUSTY SPUR  ·  INSIDE';
   toast('The saloon doors swing shut behind you.');
 }
@@ -463,8 +463,9 @@ function exitSaloon() {
   state.location = 'town';
   saloonRoot.visible = false;
   townRoot.visible = true;
+  saloonRoot.remove(player); townRoot.add(player);
   state.player.copy(saloon.door).add(new THREE.Vector3(0, 0, 1.5));
-  state.yaw = Math.PI;
+  state.yaw = 0;
   $('place').textContent = 'DRY CREEK  ·  NEW AUSTIN';
   toast('You step back into the dusty street.');
 }
@@ -641,7 +642,7 @@ function blocked(x, z) {
   for (const o of obstacles) {
     const insideX = Math.abs(x - o.x) < o.w / 2 + 0.35;
     const insideZ = Math.abs(z - o.z) < o.d / 2 + 0.35;
-    const atDoor = Math.abs(x - o.doorX) < 1.15 && z > o.z + o.d / 2 - 0.2 && z < o.doorZ + 0.8;
+    const atDoor = Math.abs(x - o.doorX) < 1.15 && z > o.z - o.d / 2 - 0.8 && z < o.doorZ + 0.8;
     if (insideX && insideZ && !atDoor) return true;
   }
   return false;
