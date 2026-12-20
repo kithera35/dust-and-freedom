@@ -1,28 +1,36 @@
 # Dust & Freedom 🤠
 
-A small browser-based Western sandbox RPG set in Dry Creek, New Austin Territory.
+A browser-based, low-poly 3D Western sandbox set in Dry Creek, New Austin Territory. Built with Three.js.
 
 ## Play
-Open **[index.html](index.html)** in a modern desktop browser, or enable GitHub Pages:
-1. Open repository **Settings → Pages**.
-2. Under Build and deployment, choose **Deploy from a branch**.
-3. Select `main` and `/ (root)`, then Save.
-4. Open the published Pages URL when deployment finishes.
+Open the game through GitHub Pages, or run a local web server from the project folder. Because the game uses JavaScript modules, do not open `index.html` directly with `file://`.
+
+For local play:
+```bash
+npx serve .
+```
+Then open the local URL printed by the server.
 
 ## Controls
 - **WASD / Arrow keys** — move
-- **Shift** — sprint (or ride faster)
-- **E** — interact with nearby characters and your horse
-- **Mouse click / Space** — shoot
+- **Mouse** — look around (click the game to capture the pointer)
+- **E** — interact with people, doors and horse
+- **Left click** — shoot
+- **Shift** — sprint / ride faster
+- **Esc** — release the mouse pointer
 
-## Current build
-- Explore the town and surrounding desert.
-- Talk to the sheriff and accept the Silas Reed bounty.
-- Shoot the bounty target for a $50 reward.
-- Hunt deer and sell pelts automatically.
-- Visit the saloon for whiskey and poker.
-- Buy ammunition and food at the general store.
-- Rest at the hotel to restore health and advance the day.
-- Mount your horse at the stable.
+## Current 3D features
+- Third-person 3D camera and low-poly frontier town.
+- 3D Dry Creek with desert, rocks, hills, cacti, town buildings and a stable.
+- Horse mounting and riding.
+- Deer roaming the outskirts; aim and shoot to hunt, with a pelt reward.
+- Sheriff bounty for Silas Reed.
+- Enterable saloon with a separate 3D interior.
+- Bartender, poker players, poker-card deal animation and animated piano player.
+- Optional original synthesized piano melody (toggle **PIANO ON**).
+- General store, hotel, ammunition, food, whiskey, health and reputation.
 
-This is an early playable prototype. Progress is currently session-based; persistence and expanded quests are planned.
+## Technology
+- Three.js `0.187.0` loaded as an ES module from jsDelivr.
+- No external model or texture downloads are required; the prototype builds its low-poly scene procedurally.
+- This is an early playable vertical slice. Save persistence, richer quests, combat AI and expanded frontier areas are planned.
